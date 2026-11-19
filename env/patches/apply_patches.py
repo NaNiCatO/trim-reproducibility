@@ -82,6 +82,26 @@ def main(root: str):
         ),
     ], marker=LEAK_MARKER)
 
+    # 3. bench.py memory: with TRIM_FREE_BASE=1, drop Python's copy of the base
+    #    vectors before loading the index. HNSW searchers (hnswlib, tHNSW) keep
+    #    their own copy inside the index and HNSWSearcher::set_data is a no-op,
+    #    so the Python copy only doubles peak memory (8+ GB on GIST). Do NOT set
+    #    it for tIVFPQ, which keeps a pointer to the Python array.
+    bench = pathlib.Path(root) / "bench/bench.py"
+    patch(bench, [
+        (
+            '    print(f"Loading index from {save_index_path}...")\n',
+            '    if os.environ.get("TRIM_FREE_BASE") == "1":\n'
+            '        dataset.base = None\n'
+            '        import gc; gc.collect()\n'
+            '    print(f"Loading index from {save_index_path}...")\n',
+        ),
+        (
+            "    alg.set_data(dataset.base)\n",
+            "    if dataset.base is not None:\n        alg.set_data(dataset.base)\n",
+        ),
+    ], marker="# trim-repro: free base")
+
 
 if __name__ == "__main__":
     main(sys.argv[1])

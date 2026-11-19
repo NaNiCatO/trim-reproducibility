@@ -1,0 +1,6 @@
+index=nytimes_pq64x8.bin method=gauss samples=1000
+  p=0.95   gamma=0.877
+  p=0.97   gamma=0.815
+  p=0.99   gamma=0.805
+  p=0.999  gamma=0.771
+  p=1.0    gamma=0.751
