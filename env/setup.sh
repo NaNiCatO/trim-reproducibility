@@ -46,6 +46,8 @@ echo "==> TRIM at $(git -C "$TRIM_WORK/TRIM" rev-parse HEAD)"
 
 # 3b. Guard the AVX-512-only FastScan code so the bindings build on AVX2 CPUs.
 python "$REPO_DIR/env/patches/apply_patches.py" "$TRIM_WORK/TRIM"
+# 3c. Replace the broken upstream hnswlib baseline wrapper (see the file's docstring).
+cp "$REPO_DIR/env/patches/hnsw.py" "$TRIM_WORK/TRIM/bench/hnsw.py"
 
 # 4. Build the Python bindings (trimlib). These compile with -march=native.
 #    The upstream CMake build (C++ examples only) hardcodes AVX-512 flags and is
