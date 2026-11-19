@@ -15,6 +15,9 @@ OUT="$REPO_DIR/results/smoke"
 mkdir -p "$IDX" "$OUT"
 rm -f "$OUT"/*.csv   # bench.py appends, so start clean
 
+# Single-threaded queries (see scripts/diag_ivfpq.sh for why this must be set here).
+export OMP_NUM_THREADS=1
+
 # shellcheck disable=SC1091
 source "$TRIM_WORK/venv/bin/activate"
 cd "$TRIM_WORK/TRIM/bench"
