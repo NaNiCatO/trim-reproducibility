@@ -52,7 +52,9 @@ cp "$REPO_DIR/env/patches/hnsw.py" "$TRIM_WORK/TRIM/bench/hnsw.py"
 # 4. Build the Python bindings (trimlib). These compile with -march=native.
 #    The upstream CMake build (C++ examples only) hardcodes AVX-512 flags and is
 #    not needed for the Python benchmarks, so it is skipped. See docs/modifications.md.
-( cd "$TRIM_WORK/TRIM/python" && python setup.py build_ext --inplace && python -m pip install --no-build-isolation . )
+#    Clean first: setuptools does not track header changes, so patched headers
+#    would otherwise not be recompiled.
+( cd "$TRIM_WORK/TRIM/python" && rm -rf build ./*.so && python setup.py build_ext --inplace && python -m pip install --no-build-isolation . )
 
 # 5. Smoke import
 python - <<'EOF'

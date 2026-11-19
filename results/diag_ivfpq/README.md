@@ -1,5 +1,7 @@
 # Diagnostic: tIVFPQ vs IVFPQ on NYTimes (CMKL-83)
 
+> **Superseded.** These tIVFPQ numbers were measured with upstream memory leaks that slowed tIVFPQ by 42–69% (docs/modifications.md #13). See `results/ivf/` for the corrected rerun. Kept for the record.
+
 `scripts/diag_ivfpq.sh` → these CSVs; `scripts/pareto.py` → table below.
 NYTimes (290K×256), k=10, 1,000 queries, single-threaded (`OMP_NUM_THREADS=1`), 4096 IVF lists, 8-bit PQ.
 - IVFPQ baseline: sweep nprobe ∈ {10…640} × rerank factor k_factor ∈ {1,2,5,10,20,50,100}, keeping its best config at each recall level.

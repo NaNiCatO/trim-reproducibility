@@ -1,0 +1,4 @@
+built /home/suvijuk/trim-work/index/gist_ivfpq4096x30.bin in 1994s
+	Maximum resident set size (kbytes): 5109708
+	Maximum resident set size (kbytes): 7329960
+	Maximum resident set size (kbytes): 7417636
