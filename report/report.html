@@ -99,7 +99,7 @@
 <p>All changes are applied automatically by <code>env/setup.sh</code> and logged in <code>docs/modifications.md</code> (15 entries).</p>
 
 <h2>5. Reproducibility package</h2>
-<p><b>Repository:</b> <code>[GitHub URL – to be added]</code>. On Linux or WSL2 with <code>build-essential git python3-venv python3-dev</code> (no AVX-512, sudo or GPU needed; about 16 GB disk, 8 GB RAM):</p>
+<p><b>Repository:</b> <a href="https://github.com/NaNiCatO/trim-reproducibility">github.com/NaNiCatO/trim-reproducibility</a> (verified from a clean clone). On Linux or WSL2 with <code>build-essential git python3-venv python3-dev</code> (no AVX-512, sudo or GPU needed; about 16 GB disk, 8 GB RAM):</p>
 <pre>bash env/setup.sh          # venv, pinned deps, TRIM @ 481811b + patches
 bash scripts/run_all.sh    # data → Exp 1–5 → 3 trials → figures + table  (~6–8 h; "quick" = NYTimes, ~30 min)
 python plots/make_plots.py # regenerate all figures + comparison table from results/ (~20 s)</pre>
