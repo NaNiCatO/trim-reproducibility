@@ -12,7 +12,9 @@ TRIM_WORK="${TRIM_WORK:-$HOME/trim-work}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IDX="$TRIM_WORK/index"
 D="$TRIM_WORK/data"
-OUT="$REPO_DIR/results/ivf"
+OUT="${OUT:-$REPO_DIR/results/ivf}"
+# IVF_SETS=paper skips the NYTimes m=8/32/64 diagnostic sweeps (used for repeats)
+IVF_SETS="${IVF_SETS:-all}"
 mkdir -p "$OUT"
 export OMP_NUM_THREADS=1
 
@@ -38,7 +40,8 @@ KF_LO="[1.0,2.0,5.0,10.0,20.0,50.0,100.0]"
 KF_HI="[10.0,20.0,50.0,100.0,200.0,500.0,1000.0]"
 
 # NYTimes (d=256): m sweep at low/mid nprobe, then paper's m=16 at high nprobe
-for m in 8 16 32 64; do
+MS="8 16 32 64"; [[ "$IVF_SETS" == paper ]] && MS="16"
+for m in $MS; do
   sweep "nytimes_m$m" "$D/nytimes-256.hdf5" "$IDX/nytimes_ivfpq4096x$m.bin" "$m" 1000 \
     "[10,20,40,80,160,320,640]" "$KF_LO" "[0.5,0.6,0.7,0.749,0.8]"
 done

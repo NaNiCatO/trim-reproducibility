@@ -1,0 +1,6 @@
+index=gist_pq120x8.bin method=empirical samples=1000
+  p=0.95   gamma=0.840
+  p=0.97   gamma=0.816
+  p=0.99   gamma=0.779
+  p=0.999  gamma=0.709
+  p=1.0    gamma=0.685

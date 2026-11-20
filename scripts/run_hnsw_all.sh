@@ -11,7 +11,7 @@ set -euo pipefail
 TRIM_WORK="${TRIM_WORK:-$HOME/trim-work}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IDX="$TRIM_WORK/index"
-OUT="$REPO_DIR/results/hnsw"
+OUT="${OUT:-$REPO_DIR/results/hnsw}"
 mkdir -p "$OUT"
 
 declare -A FILE=([nytimes]=nytimes-256.hdf5 [glove]=glove-100.hdf5 [gist]=gist-960.hdf5)
@@ -20,10 +20,10 @@ declare -A NQ=([nytimes]=1000 [glove]=1000 [gist]=1000)
 # ef grids: dense enough to interpolate; ef >= k (both libraries use max(ef, k));
 # hnswlib needs far larger ef than tHNSW to reach high recall.
 declare -A EF_BASE=(
-  [10]="[10,20,40,80,160,240,320,480,640,960,1280,1920,2560,3840,5120]"
+  [10]="[10,20,40,80,160,240,320,480,640,960,1280,1920,2560,3840,5120,7680,10240]"
   [100]="[100,160,240,320,480,640,960,1280,1920,2560,3840,5120,7680,10240]")
 declare -A EF_TRIM=(
-  [10]="[10,20,40,80,120,160,240,320,480,640,960,1280]"
+  [10]="[10,20,40,80,120,160,240,320,480,640,960,1280,1920,2560,3840]"
   [100]="[100,160,240,320,480,640,960,1280]")
 
 # shellcheck disable=SC1091
