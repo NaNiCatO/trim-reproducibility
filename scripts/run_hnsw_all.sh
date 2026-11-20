@@ -12,7 +12,7 @@ TRIM_WORK="${TRIM_WORK:-$HOME/trim-work}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IDX="$TRIM_WORK/index"
 OUT="${OUT:-$REPO_DIR/results/hnsw}"
-mkdir -p "$OUT"
+mkdir -p "$OUT" "$IDX"
 
 declare -A FILE=([nytimes]=nytimes-256.hdf5 [glove]=glove-100.hdf5 [gist]=gist-960.hdf5)
 declare -A PQM=([nytimes]=64 [glove]=25 [gist]=120)

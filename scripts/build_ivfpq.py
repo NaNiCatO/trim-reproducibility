@@ -17,6 +17,7 @@ ap.add_argument("--nlist", type=int, default=4096)
 ap.add_argument("--nbits", type=int, default=8)
 args = ap.parse_args()
 
+os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
 if os.path.exists(args.out):
     print(f"exists: {args.out}")
     raise SystemExit

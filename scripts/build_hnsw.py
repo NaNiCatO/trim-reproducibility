@@ -27,6 +27,8 @@ ap.add_argument("--efc", type=int, default=500)
 ap.add_argument("--chunk", type=int, default=100_000)
 ap.add_argument("--pq-train", type=int, default=200_000)
 args = ap.parse_args()
+for out in (args.hnsw_out, args.pq_out):
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
 
 with h5py.File(args.data, "r") as f:
     train = f["train"]
