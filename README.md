@@ -16,7 +16,8 @@ This repo reproduces the in-memory results of *TRIM: Accelerating High-Dimension
 bash env/setup.sh            # venv at ~/trim-work, pinned deps, TRIM @ 481811b + patches
 bash scripts/run_all.sh      # data -> Exp 1-5 -> 3 repeat trials -> figures + table (~6-8 h)
 ```
-- `bash scripts/run_all.sh quick` runs a NYTimes-only check in about 30 minutes.
+- `bash scripts/run_all.sh quick` runs a NYTimes-only check in about 30 minutes. It overwrites `results/hnsw/nytimes_*`.
+- **Verified from a clean clone** (2026-11-20): a fresh clone with a fresh `TRIM_WORK` ran `setup.sh`, then `run_all.sh quick`, then `make_plots.py` with no manual steps. tHNSW/HNSW on NYTimes came out at 3.8× at 0.95 recall@10 and 2.4× at 0.98, against 4.07× ± 0.94 and 2.16× ± 0.10 in `results/repeats`.
 - `python plots/make_plots.py` regenerates the figures and the table from the CSVs already in `results/`, in about 20 seconds.
 - Set `TRIM_WORK` to keep data and indexes somewhere other than `~/trim-work`.
 - Keep the machine idle while timing runs. All queries are single-threaded.
