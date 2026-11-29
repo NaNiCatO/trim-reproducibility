@@ -1,0 +1,59 @@
+clean-clone check 2026-11-29T14:53:08+07:00
+clone HEAD: e8ebdfe Address code review: fail-loud pipeline, derived gamma, data-driven table, report fixes
+syntax: ok
+######## setup  14:53:10
+Requirement already satisfied: packaging>=20.0 in /home/suvijuk/clean-check/work/venv/lib/python3.10/site-packages (from matplotlib==3.9.2->-r /home/suvijuk/clean-check/repo/env/requirements.txt (line 8)) (26.4)
+patched: /home/suvijuk/clean-check/work/TRIM/include/trim/trim-forwards.h (/* trim-repro: avx512 guard */)
+patched: /home/suvijuk/clean-check/work/TRIM/include/trim/detail/index/tIVFPQ.h (/* trim-repro: leak fix */)
+patched: /home/suvijuk/clean-check/work/TRIM/include/trim/detail/searcher/ivfpq_searcher.h (/* trim-repro: leak fix */)
+patched: /home/suvijuk/clean-check/work/TRIM/bench/bench.py (# trim-repro: free base)
+x86_64-linux-gnu-g++ -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -fPIC -I/home/suvijuk/clean-check/work/venv/include -I/usr/include/python3.10 -c /tmp/tmpy8dl95s1.cc -o tmp/tmpy8dl95s1.o -std=c++17
+x86_64-linux-gnu-g++ -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -fPIC -I/home/suvijuk/clean-check/work/venv/include -I/usr/include/python3.10 -c /tmp/tmp0dzpfp1d.cc -o tmp/tmp0dzpfp1d.o -fvisibility=hidden
+x86_64-linux-gnu-g++ -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -fPIC -I/home/suvijuk/clean-check/work/venv/lib/python3.10/site-packages/pybind11/include -I/home/suvijuk/clean-check/work/venv/lib/python3.10/site-packages/numpy/core/include -I../include -I/home/suvijuk/clean-check/work/venv/include -I/usr/include/python3.10 -c ./bindings.cc -o build/temp.linux-x86_64-cpython-310/bindings.o -O3 -march=native -Wno-sign-compare -Wno-unknown-pragmas -DVERSION_INFO=\"0.0.1\" -std=c++17 -fvisibility=hidden
+x86_64-linux-gnu-g++ -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -shared -Wl,-O1 -Wl,-Bsymbolic-functions build/temp.linux-x86_64-cpython-310/bindings.o -L/usr/lib/x86_64-linux-gnu -o build/lib.linux-x86_64-cpython-310/trimlib.cpython-310-x86_64-linux-gnu.so -pthread
+Requirement already satisfied: numpy in /home/suvijuk/clean-check/work/venv/lib/python3.10/site-packages (from trimlib==0.0.1) (1.26.4)
+trimlib OK: /home/suvijuk/clean-check/work/venv/lib/python3.10/site-packages/trimlib.cpython-310-x86_64-linux-gnu.so
+faiss 1.8.0 | numpy 1.26.4 | h5py 3.11.0
+==> Done. Activate with: source /home/suvijuk/clean-check/work/venv/bin/activate
+######## run_all quick  14:55:06
+==> nytimes-256.hdf5 already present and verified
+    train=(290000, 256) test=(10000, 256) neighbors=(10000, 100) dtype=float32 keys=['neighbors', 'neighbors_001', 'neighbors_01', 'neighbors_1', 'ranges', 'test', 'train']
+==> Data ready in /home/suvijuk/clean-check/work/data
+######## nytimes build   14:55:07
+built /home/suvijuk/clean-check/work/index/nytimes_hnsw16x500.bin in 52s
+built /home/suvijuk/clean-check/work/index/nytimes_pq64x8.bin in 303s
+nytimes gamma(p=1)=0.753
+######## nytimes k=10 HNSW   15:01:13
+	Maximum resident set size (kbytes): 509460
+######## nytimes k=10 tHNSW  15:02:22
+	Maximum resident set size (kbytes): 545692
+######## nytimes k=100 HNSW   15:02:43
+	Maximum resident set size (kbytes): 509604
+######## nytimes k=100 tHNSW  15:03:49
+	Maximum resident set size (kbytes): 545296
+==> done 15:04:18: /home/suvijuk/clean-check/repo/results/hnsw
+run       nytimes_k100_HNSW  nytimes_k100_tHNSW  nytimes_k10_HNSW  nytimes_k10_tHNSW
+recall>=                                                                            
+0.95                  255.0               343.0             624.0             2595.0
+0.98                  132.0               343.0             127.0              313.0
+
+run
+nytimes_k100_HNSW     0.99544
+nytimes_k100_tHNSW    0.99178
+nytimes_k10_HNSW      0.98440
+nytimes_k10_tHNSW     0.98260
+
+nytimes_k100_HNSW            recall>=0.95  QPS=     255  {'interp': "{'gamma': 0.0, 'ef': 1920.0} -> {'gamma': 0.0, 'ef': 2560.0}"}
+nytimes_k100_HNSW            recall>=0.98  QPS=     132  {'interp': "{'gamma': 0.0, 'ef': 3840.0} -> {'gamma': 0.0, 'ef': 5120.0}"}
+nytimes_k100_tHNSW           recall>=0.95  QPS=     343  {'gamma': 0.753, 'ef': 100.0}
+nytimes_k100_tHNSW           recall>=0.98  QPS=     343  {'gamma': 0.753, 'ef': 100.0}
+nytimes_k10_HNSW             recall>=0.95  QPS=     624  {'interp': "{'gamma': 0.0, 'ef': 640.0} -> {'gamma': 0.0, 'ef': 960.0}"}
+nytimes_k10_HNSW             recall>=0.98  QPS=     127  {'interp': "{'gamma': 0.0, 'ef': 3840.0} -> {'gamma': 0.0, 'ef': 5120.0}"}
+nytimes_k10_tHNSW            recall>=0.95  QPS=    2595  {'interp': "{'gamma': 0.753, 'ef': 120.0} -> {'gamma': 0.753, 'ef': 160.0}"}
+nytimes_k10_tHNSW            recall>=0.98  QPS=     313  {'interp': "{'gamma': 0.753, 'ef': 1920.0} -> {'gamma': 0.753, 'ef': 2560.0}"}
+quick mode done (NYTimes Exp 1)
+######## make_plots  15:04:18
+
+figures: ['exp3_distance_computations.png', 'exp4_gamma.png', 'fig1_graph_qps_recall.png', 'fig2_ivf_qps_recall.png', 'fig5_classic_ti_pruning.png']
+gamma written:   p=1.0    gamma=0.753
+==> clean check passed 15:04:26
