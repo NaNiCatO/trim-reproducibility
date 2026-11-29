@@ -29,4 +29,4 @@ bash scripts/run_all.sh      # data -> Exp 1-5 -> 3 repeat trials -> figures + t
 | `scripts/` | data download, index builds, γ derivation, experiment sweeps, Pareto/aggregation |
 | `results/` | CSVs and one README per experiment. `repeats/` holds the 3-trial numbers cited in the report. `diag_ivfpq/` and `ivf_checks/` are superseded diagnostics, kept for the record |
 | `plots/` | `make_plots.py` and the figures |
-| `report/` | report source (`report.html`) and `report.pdf` |
+| `report/` | `report.docx` (Word source) and `report.pdf` (exported from Word) |
