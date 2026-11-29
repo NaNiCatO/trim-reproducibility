@@ -1,0 +1,6 @@
+index=nytimes_ivfpq4096x16.bin method=gauss samples=1000
+  p=0.95   gamma=0.854
+  p=0.97   gamma=0.821
+  p=0.99   gamma=0.787
+  p=0.999  gamma=0.769
+  p=1.0    gamma=0.749

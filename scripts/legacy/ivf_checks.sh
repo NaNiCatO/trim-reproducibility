@@ -7,7 +7,7 @@
 set -euo pipefail
 
 TRIM_WORK="${TRIM_WORK:-$HOME/trim-work}"
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 IDX="$TRIM_WORK/index"
 OUT="$REPO_DIR/results/ivf_checks"
 mkdir -p "$OUT"

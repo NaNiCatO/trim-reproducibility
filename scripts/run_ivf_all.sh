@@ -1,61 +1,54 @@
 #!/usr/bin/env bash
-# Re-run every IVF matched-recall sweep (IVFPQ baseline + tIVFPQ) in one batch,
-# after the tIVFPQ memory-leak fix (env/patches/apply_patches.py), so both
-# methods are measured under the same conditions. Indexes must already exist
-# (scripts/diag_ivfpq.sh, scripts/ivf_checks.sh, scripts/ivf_gist.sh build them).
-# Gamma values at p=1 come from scripts/derive_gamma.py (results/ivf_checks/gamma.txt).
+# Exp 2 (CMKL-83): IVFPQ baseline vs tIVFPQ at matched recall, k=10.
+# The baseline sweeps nprobe x rerank factor (k_factor), so it gets its best
+# rerank depth at each recall level; tIVFPQ sweeps nprobe x gamma, where the
+# gamma grid includes the value derived at p=1 for that index's landmarks.
+# Both methods run back to back per index. Indexes are built if missing.
 #
-# Output -> results/ivf/<name>_{IVFPQ,tIVFPQ}.csv. Keep the machine idle while it runs.
+# Env: OUT (default results/ivf); IVF_SETS=paper skips the NYTimes m=8/32/64
+#      diagnostic sweeps (used for repeats); REUSE_GAMMA=1 reuses results/gamma.
+# Keep the machine idle while it runs.
 set -euo pipefail
-
-TRIM_WORK="${TRIM_WORK:-$HOME/trim-work}"
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-IDX="$TRIM_WORK/index"
-D="$TRIM_WORK/data"
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 OUT="${OUT:-$REPO_DIR/results/ivf}"
-# IVF_SETS=paper skips the NYTimes m=8/32/64 diagnostic sweeps (used for repeats)
 IVF_SETS="${IVF_SETS:-all}"
 mkdir -p "$OUT"
-export OMP_NUM_THREADS=1
+activate_venv
 
-# shellcheck disable=SC1091
-source "$TRIM_WORK/venv/bin/activate"
-cd "$TRIM_WORK/TRIM/bench"
-
-sweep() {  # name data index m nq nprobe kfactors gammas
-  local name=$1 data=$2 bin=$3 m=$4 nq=$5 np=$6 kf=$7 gm=$8
-  local B="ivfpq_index_path:\"$bin\";C:4096;m:$m;nbits:8"
-  rm -f "$OUT/${name}_IVFPQ.csv" "$OUT/${name}_tIVFPQ.csv"
+# sweep <name> <dataset> <m> <nq> <nprobe list> <k_factor list> <extra gammas>
+sweep() {
+  local name=$1 ds=$2 m=$3 nq=$4 nprobes=$5 kfactors=$6 extra_gammas=$7
+  local data index gamma build
+  data=$(data_path "$ds"); index=$(ivf_index "$ds" "$m")
+  (unset OMP_NUM_THREADS; python "$SCRIPTS_DIR/build_ivfpq.py" "$data" "$index" --m "$m")
+  gamma=$(gamma_p1 "$data" "$index")
+  build="ivfpq_index_path:\"$index\";C:4096;m:$m;nbits:8"
+  export OMP_NUM_THREADS=1
   echo "######## $name IVFPQ   $(date +%T)"
-  python bench.py -qt ann -k 10 -nq "$nq" -d "$data" -m tIVFPQ -b "$B" \
-    -s "trim_opened:[false];gamma:[0.0];k_factor:$kf;nprobe:$np" \
-    -si "$bin" -sr "$OUT/${name}_IVFPQ.csv" 2>&1 | grep -E "Error|error|Killed" || true
-  echo "######## $name tIVFPQ  $(date +%T)"
-  python bench.py -qt ann -k 10 -nq "$nq" -d "$data" -m tIVFPQ -b "$B" \
-    -s "trim_opened:[true];gamma:$gm;k_factor:[0.0];nprobe:$np" \
-    -si "$bin" -sr "$OUT/${name}_tIVFPQ.csv" 2>&1 | grep -E "Error|error|Killed" || true
+  bench_run "$OUT/${name}_IVFPQ.csv" -qt ann -k 10 -nq "$nq" -d "$data" -m tIVFPQ -b "$build" \
+    -s "trim_opened:[false];gamma:[0.0];k_factor:$kfactors;nprobe:$nprobes" -si "$index"
+  echo "######## $name tIVFPQ  $(date +%T)  (gamma p=1: $gamma)"
+  bench_run "$OUT/${name}_tIVFPQ.csv" -qt ann -k 10 -nq "$nq" -d "$data" -m tIVFPQ -b "$build" \
+    -s "trim_opened:[true];gamma:[$gamma,$extra_gammas];k_factor:[0.0];nprobe:$nprobes" -si "$index"
 }
 
-KF_LO="[1.0,2.0,5.0,10.0,20.0,50.0,100.0]"
-KF_HI="[10.0,20.0,50.0,100.0,200.0,500.0,1000.0]"
+KF_LOW="[1.0,2.0,5.0,10.0,20.0,50.0,100.0]"
+KF_HIGH="[10.0,20.0,50.0,100.0,200.0,500.0,1000.0]"
+NP_LOW="[10,20,40,80,160,320,640]"
+NP_GLOVE="[10,20,40,80,160,320,640,1280]"
 
-# NYTimes (d=256): m sweep at low/mid nprobe, then paper's m=16 at high nprobe
-MS="8 16 32 64"; [[ "$IVF_SETS" == paper ]] && MS="16"
-for m in $MS; do
-  sweep "nytimes_m$m" "$D/nytimes-256.hdf5" "$IDX/nytimes_ivfpq4096x$m.bin" "$m" 1000 \
-    "[10,20,40,80,160,320,640]" "$KF_LO" "[0.5,0.6,0.7,0.749,0.8]"
+# NYTimes (d=256): m sweep at low/mid nprobe, then the paper's m=16 at high nprobe
+nyt_ms="8 16 32 64"; [[ "$IVF_SETS" == paper ]] && nyt_ms="16"
+for m in $nyt_ms; do
+  sweep "nytimes_m$m" nytimes "$m" 1000 "$NP_LOW" "$KF_LOW" "0.5,0.6,0.7,0.8"
 done
-sweep nytimes_m16_hi "$D/nytimes-256.hdf5" "$IDX/nytimes_ivfpq4096x16.bin" 16 500 \
-  "[1024,2048,4096]" "$KF_HI" "[0.6,0.7,0.749,0.8]"
+sweep nytimes_m16_hi nytimes 16 500 "[1024,2048,4096]" "$KF_HIGH" "0.6,0.7,0.8"
 
 # GloVe (d=100)
-sweep glove_m10 "$D/glove-100.hdf5" "$IDX/glove_ivfpq4096x10.bin" 10 1000 \
-  "[10,20,40,80,160,320,640,1280]" "[1.0,2.0,5.0,10.0,20.0,50.0,100.0,200.0,500.0]" "[0.511,0.6,0.7,0.8]"
-sweep glove_m25 "$D/glove-100.hdf5" "$IDX/glove_ivfpq4096x25.bin" 25 1000 \
-  "[10,20,40,80,160,320,640,1280]" "[1.0,2.0,5.0,10.0,20.0,50.0,100.0,200.0]" "[0.537,0.6,0.7,0.8]"
+sweep glove_m10 glove 10 1000 "$NP_GLOVE" "[1.0,2.0,5.0,10.0,20.0,50.0,100.0,200.0,500.0]" "0.6,0.7,0.8"
+sweep glove_m25 glove 25 1000 "$NP_GLOVE" "[1.0,2.0,5.0,10.0,20.0,50.0,100.0,200.0]" "0.6,0.7,0.8"
 
-# GIST (d=960), paper's m=d/32=30; README gamma 0.62, derived 0.621
-sweep gist_m30 "$D/gist-960.hdf5" "$IDX/gist_ivfpq4096x30.bin" 30 1000 \
-  "[20,40,80,160,320,640,1280]" "[2.0,5.0,10.0,20.0,50.0,100.0,200.0,500.0]" "[0.5,0.621,0.7,0.8]"
+# GIST (d=960), paper's m = d/32 = 30
+sweep gist_m30 gist 30 1000 "[20,40,80,160,320,640,1280]" "[2.0,5.0,10.0,20.0,50.0,100.0,200.0,500.0]" "0.5,0.7,0.8"
 
 echo "==> done $(date +%T): $OUT"

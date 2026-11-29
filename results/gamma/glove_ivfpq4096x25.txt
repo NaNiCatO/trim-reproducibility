@@ -1,0 +1,6 @@
+index=glove_ivfpq4096x25.bin method=empirical samples=1000
+  p=0.95   gamma=0.803
+  p=0.97   gamma=0.780
+  p=0.99   gamma=0.726
+  p=0.999  gamma=0.618
+  p=1.0    gamma=0.537

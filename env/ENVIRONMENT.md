@@ -33,6 +33,14 @@ source ~/trim-work/venv/bin/activate
 Prerequisites (already present on stock Ubuntu 22.04 WSL here): `build-essential git python3-venv python3-dev`.
 No sudo, CMake, OpenBLAS or HDF5 system packages are needed (see [docs/modifications.md](../docs/modifications.md)).
 
-## Known constraint
-WSL2 sees only 7.6 GB, which is tight for GIST (3.6 GB raw + HNSW graph + PQ codes).
-If GIST runs out of memory, raise the WSL limit in `%UserProfile%\.wslconfig` (`[wsl2]` → `memory=12GB`) and run `wsl --shutdown`.
+## Memory
+WSL2 sees only 7.6 GB. All experiments fit without changing the WSL limit:
+
+| Run | Peak RSS |
+|---|---|
+| GIST HNSW / tHNSW sweeps | 4.1 / 4.3 GB (with `TRIM_FREE_BASE=1`, docs/modifications.md #14) |
+| GIST IVFPQ sweep | 7.3 GB |
+| GIST tIVFPQ sweep | completes after the leak fix (#13); peak not logged then (before the fix it was OOM-killed at 7.4 GB). `bench_run` now logs every run's peak to `$TRIM_WORK/logs/` |
+| GIST IVFPQ build | 5.1 GB |
+
+On a machine with less than 8 GB, raise the WSL limit in `%UserProfile%\.wslconfig` (`[wsl2]` → `memory=12GB`, then `wsl --shutdown`).

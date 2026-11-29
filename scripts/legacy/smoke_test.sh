@@ -8,7 +8,7 @@ set -euo pipefail
 
 TRIM_WORK="${TRIM_WORK:-$HOME/trim-work}"
 NQ="${NQ:-1000}"
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 DATA="$TRIM_WORK/data/nytimes-256.hdf5"
 IDX="$TRIM_WORK/index"
 OUT="$REPO_DIR/results/smoke"

@@ -9,16 +9,10 @@
 # Idempotent: files whose SHA-256 already matches are skipped.
 set -euo pipefail
 
-TRIM_WORK="${TRIM_WORK:-$HOME/trim-work}"
-DATA_DIR="$TRIM_WORK/data"
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"   # TRIM_WORK, DATA_DIR, DATA_FILE
 HF_REPO="songyitong/TRIM_Datasets"
 HF_REVISION="e7dc2bd9c99e1ef8c7a4ce46102c0bc06923e3f8"   # pinned dataset commit
 
-declare -A FILE=(
-  [nytimes]="nytimes-256.hdf5"
-  [glove]="glove-100.hdf5"
-  [gist]="gist-960.hdf5"
-)
 declare -A SHA256=(
   [nytimes]="a297f02a033201793b7ea2c280d8c9b25cdf9a64d2bcbd6ae3d5440a1dd339e8"
   [glove]="4706527f1640668aaa2c8dfa4a55738967c9616394e00dd00f3dee719bb494ee"
@@ -33,7 +27,7 @@ source "$TRIM_WORK/venv/bin/activate"
 mkdir -p "$DATA_DIR"
 
 for ds in "${datasets[@]}"; do
-  f="${FILE[$ds]:?unknown dataset: $ds (choose: ${!FILE[*]})}"
+  f="${DATA_FILE[$ds]:?unknown dataset: $ds (choose: ${!DATA_FILE[*]})}"
   path="$DATA_DIR/$f"
 
   if [[ -f "$path" ]] && echo "${SHA256[$ds]}  $path" | sha256sum --check --status; then

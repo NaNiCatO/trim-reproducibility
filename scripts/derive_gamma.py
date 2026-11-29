@@ -12,6 +12,7 @@ Usage (from the venv):
   python scripts/derive_gamma.py --data DATA.hdf5 --index INDEX.bin [--samples 3000] [--queries 200]
 """
 import argparse
+import os
 import pathlib
 import sys
 
@@ -19,7 +20,7 @@ import faiss
 import h5py
 import numpy as np
 
-TRIM_BENCH = pathlib.Path.home() / "trim-work/TRIM/bench"
+TRIM_BENCH = pathlib.Path(os.environ.get("TRIM_WORK", pathlib.Path.home() / "trim-work")) / "TRIM/bench"
 
 
 def load_gamma_functions():

@@ -5,7 +5,7 @@
 set -euo pipefail
 
 TRIM_WORK="${TRIM_WORK:-$HOME/trim-work}"
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 OUT="$REPO_DIR/results/ivf_checks"
 DATA="$TRIM_WORK/data/gist-960.hdf5"
 BIN="$TRIM_WORK/index/gist_ivfpq4096x30.bin"

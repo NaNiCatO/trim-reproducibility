@@ -87,21 +87,19 @@ def derived_gammas(path):
     return out
 
 
+def gammas_for(index_stem):
+    """{p: gamma} derived for one index (results/gamma/<index>.txt, written by common.sh)."""
+    return derived_gammas(RES / "gamma" / f"{index_stem}.txt")
+
+
 def exp4():
-    specs = [("nytimes", "tHNSW", RES / "hnsw/nytimes_gamma.txt"),
-             ("glove", "tHNSW", RES / "hnsw/glove_gamma.txt"),
-             ("nytimes", "tIVFPQ", None), ("glove", "tIVFPQ", None)]
-    ivf_gamma = {}  # from results/ivf_checks/gamma.txt blocks
-    txt = (RES / "ivf_checks/gamma.txt").read_text().split("index=")
-    for block in txt[1:]:
-        key = block.split()[0]
-        ivf_gamma[key] = derived_gammas_from_text(block)
+    specs = [("nytimes", "tHNSW", "nytimes_pq64x8"), ("glove", "tHNSW", "glove_pq25x8"),
+             ("nytimes", "tIVFPQ", "nytimes_ivfpq4096x16"), ("glove", "tIVFPQ", "glove_ivfpq4096x10")]
     fig, axes = plt.subplots(2, 4, figsize=(16, 6.5), sharex=True)
     tables = []
-    for j, (ds, method, gpath) in enumerate(specs):
+    for j, (ds, method, index_stem) in enumerate(specs):
         df = pd.read_csv(RES / f"exp4/{ds}_{method}_gamma.csv").sort_values("gamma")
-        gam = derived_gammas(gpath) if gpath else ivf_gamma.get(
-            "nytimes_ivfpq4096x16.bin" if ds == "nytimes" else "glove_ivfpq4096x10.bin", {})
+        gam = gammas_for(index_stem)
         tables.append((ds, method, df, gam))
         ax1, ax2 = axes[0, j], axes[1, j]
         ax1.plot(df["gamma"], df["recall"], "o-", label="recall@10")
@@ -122,13 +120,6 @@ def exp4():
     fig.tight_layout()
     fig.savefig(PLOTS / "exp4_gamma.png", dpi=150)
     return tables
-
-
-def derived_gammas_from_text(text):
-    out = {}
-    for m in re.finditer(r"p=([\d.]+)\s+gamma=([\d.]+)", text):
-        out[float(m.group(1))] = float(m.group(2))
-    return out
 
 
 def plot_exp3(g):
