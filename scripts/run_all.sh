@@ -2,8 +2,8 @@
 # One-command reproduction of every result and figure in report/report.pdf.
 #
 #   bash env/setup.sh              # once: venv, pinned deps, patched TRIM build
-#   bash scripts/run_all.sh        # everything below (~6-8 h on a laptop)
-#   bash scripts/run_all.sh quick  # NYTimes Exp 1 only, no repeats (~30 min)
+#   bash scripts/run_all.sh        # everything below (~5 h on our laptop, sum of measured stages)
+#   bash scripts/run_all.sh quick  # NYTimes Exp 1 only, no repeats (~15 min)
 #
 # Builds run multi-threaded; all timed queries are single-threaded. Keep the
 # machine idle while it runs: QPS is sensitive to background load.

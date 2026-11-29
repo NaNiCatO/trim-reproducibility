@@ -1,6 +1,6 @@
 # IVF follow-up checks (CMKL-83)
 
-> **QPS comparisons superseded.** The tIVFPQ numbers here were measured with upstream memory leaks that slowed tIVFPQ by 42–69% (docs/modifications.md #13), and the GIST tIVFPQ run was OOM-killed by the same leak. See `results/ivf/` for the corrected rerun. The γ derivation (section 1) is unaffected.
+> **QPS comparisons superseded.** The tIVFPQ numbers here were measured with upstream memory leaks; fixing them made tIVFPQ 42–69% faster on NYTimes (docs/modifications.md #13), and the GIST tIVFPQ run was OOM-killed by the same leak. See `results/ivf/` for the corrected rerun. The γ derivation (section 1) is unaffected.
 
 `scripts/ivf_checks.sh` plus an extra baseline sweep with large rerank factors (k_factor 200–1000) appended to the same CSVs. Summary from `scripts/pareto.py`.
 Single-threaded, k=10, 4096 IVF lists, 8-bit PQ. NYTimes uses 500 queries; GloVe uses 1,000.

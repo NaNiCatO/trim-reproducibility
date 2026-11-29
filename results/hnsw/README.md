@@ -39,5 +39,5 @@ Produced by `scripts/run_hnsw_all.sh`, with an extended NYTimes ef range appende
 - **Why the speedup appears:** at 0.95 recall on NYTimes, tHNSW computes about 480 exact 256-d distances per query, against roughly 6,500 candidates it bounds cheaply with PQ (pruning ratio about 92%).
 - **Noise:** repeating one configuration gave about 20% QPS variation between runs (laptop, WSL). These are single runs; repeat runs are CMKL-87.
 - **Measurement fixes before this run:**
-  - The earlier ef grid was too coarse, and the old step-wise comparison understated hnswlib by up to 2× (it showed 5.6× on NYTimes at 0.95; interpolated it is 4.0×).
+  - The earlier ef grid was too coarse, and the old step-wise comparison understated hnswlib by about 1.5× here (it showed 5.6× on NYTimes at 0.95; interpolated it is 4.0×).
   - Below k, ef is clamped to max(ef, k), so the k=100 grids now start at ef=100.
